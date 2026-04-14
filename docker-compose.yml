@@ -1,0 +1,44 @@
+version: "3.8"
+
+services:
+  core-training-api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    command: uvicorn services.core_training_api.main:app --host 0.0.0.0 --port 8001 --reload
+    ports:
+      - "8001:8001"
+    env_file:
+      - .env
+    volumes:
+      - .:/app
+
+  gatekeeper-api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    command: uvicorn services.gatekeeper_api.main:app --host 0.0.0.0 --port 8002 --reload
+    ports:
+      - "8002:8002"
+    env_file:
+      - .env
+    volumes:
+      - .:/app
+
+  middleware:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    command: uvicorn services.middleware.main:app --host 0.0.0.0 --port 8003 --reload
+    ports:
+      - "8003:8003"
+    environment:
+      - CORE_TRAINING_API_URL=http://core-training-api:8001
+      - GATEKEEPER_API_URL=http://gatekeeper-api:8002
+    env_file:
+      - .env
+    depends_on:
+      - core-training-api
+      - gatekeeper-api
+    volumes:
+      - .:/app
