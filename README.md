@@ -19,7 +19,7 @@ Nếu bạn muốn trỏ vào CSDL MSSQL thật, hãy comment dòng SQLite và u
 ### Bước 2: Chạy các Services
 Mở terminal tại thư mục gốc của dự án và chạy:
 ```bash
-docker-compose up --build -d
+docker compose up --build -d
 ```
 Hệ thống sẽ chạy 3 services tại 3 port:
 - **CoreTraining API:** http://localhost:8001
@@ -33,16 +33,26 @@ Nếu bạn dùng SQLite (mặc định), hãy chạy script seed để tạo Da
 pip install -r requirements.txt
 python seed.py
 
-# HOẶC chạy thông qua docker-compose
-docker-compose exec core-training-api python seed.py
+# HOẶC chạy thông qua docker compose
+docker compose exec core-training-api python seed.py
 ```
 
-## 3. Cách Test Bằng Swagger UI Hoặc Postman
+## 3. Cách Test Tự động bằng Script (Khuyến nghị)
+
+Dự án có cung cấp sẵn một file kiểm thử toàn bộ vòng đời ứng dụng `test_api.py`. Chạy lệnh dưới đây để tự động gọi cả 3 API và xem báo cáo bảng điểm danh cuối cùng:
+
+```bash
+python test_api.py
+```
+
+## 4. Cách Test Thủ Công bằng Swagger UI Hoặc Postman
+
+> **Chú ý:** Các request vào API bắt buộc phải kèm Header `X-API-Key: secret-token`.
 
 ### A. Kiểm tra data gốc
 - Truy cập CoreTraining Danh sách học viên: `http://localhost:8001/trainees`
-- Truy cập GateKeeper để xem log ngày 02/04/2026: `http://localhost:8002/logs?target_date=2026-04-02`
-- Truy cập để xem điểm danh ban đầu (Tất cả là `Pending`): `http://localhost:8001/enrollments`
+- Truy cập GateKeeper để xem log ngày 02/04/2026 bằng POST request body JSON: `{"target_date": "2026-04-02"}` tới `http://localhost:8002/logs/search`
+- Truy cập CoreTraining để lấy danh sách enrolments bằng POST body JSON `{"session_ids": [1,2,3,4,5]}` tới `http://localhost:8001/enrollments/search`
 
 ### B. Kích hoạt tính điểm danh qua Middleware
 Gọi POST Request đến Middleware qua Postman hoặc Swagger:
@@ -59,7 +69,9 @@ Gọi POST Request đến Middleware qua Postman hoặc Swagger:
 Truy cập lại API CoreTraining để xem trạng thái điểm danh đã được thay đổi từ `Pending` sang `Present`/`Late`/`Absent`.
 - `http://localhost:8001/enrollments`
 
-## 4. Kiến trúc và Cấu trúc thư mục
+## 5. Kiến trúc và Cấu trúc thư mục
 - `/services/core_training_api`: Chỉ kết nối `CoreTrainingDB`
 - `/services/gatekeeper_api`: Chỉ kết nối `GateKeeperDB`
-- `/services/middleware`: Dịch vụ điều phối, đóng vai trò Webhook trung gian. Gọi thông qua HTTP REST, nhận list JSON về tính toán logic và gửi lại qua FETCH. **Hoàn toàn độc lập** với DB.
+- `/services/middleware`: Dịch vụ điều phối, đóng vai trò Webhook trung gian. Hoàn toàn độc lập với phần Database và sử dụng `X-API-Key` để giao tiếp với các services khác.
+- `test_api.py`: Script giả lập Client dùng để test end-to-end các luồng API.
+- `seed.py`: Script tạo dummy data cho MS SQL / SQLite.

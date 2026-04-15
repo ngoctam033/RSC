@@ -6,7 +6,7 @@ from dotenv import load_dotenv
 load_dotenv()
 
 # Default to sqlite for local dev if not provided
-SQLALCHEMY_DATABASE_URL = os.getenv("CORE_TRAINING_DB_URL", "sqlite:///./core_training.db")
+SQLALCHEMY_DATABASE_URL = os.getenv("CORE_TRAINING_DB_URL")
 
 # SQLite needs connect_args={"check_same_thread": False}.
 # For MSSQL, we don't need this.

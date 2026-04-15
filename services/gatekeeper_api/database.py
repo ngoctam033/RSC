@@ -5,7 +5,7 @@ from dotenv import load_dotenv
 
 load_dotenv()
 
-SQLALCHEMY_DATABASE_URL = os.getenv("GATEKEEPER_DB_URL", "sqlite:///./gatekeeper.db")
+SQLALCHEMY_DATABASE_URL = os.getenv("GATEKEEPER_DB_URL")
 
 connect_args = {}
 if SQLALCHEMY_DATABASE_URL.startswith("sqlite"):

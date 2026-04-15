@@ -10,8 +10,8 @@ from services.gatekeeper_api import models as gate_models
 
 load_dotenv()
 
-CORE_TRAINING_DB_URL = os.getenv("CORE_TRAINING_DB_URL", "sqlite:///./core_training.db")
-GATEKEEPER_DB_URL = os.getenv("GATEKEEPER_DB_URL", "sqlite:///./gatekeeper.db")
+CORE_TRAINING_DB_URL = os.getenv("CORE_TRAINING_DB_URL")
+GATEKEEPER_DB_URL = os.getenv("GATEKEEPER_DB_URL")
 
 print("Initializing CoreTrainingDB...")
 core_engine = create_engine(CORE_TRAINING_DB_URL, connect_args={"check_same_thread": False} if "sqlite" in CORE_TRAINING_DB_URL else {})
