@@ -35,6 +35,7 @@ services:
     environment:
       - CORE_TRAINING_API_URL=http://core-training-api:8001
       - GATEKEEPER_API_URL=http://gatekeeper-api:8002
+      - API_KEY=${API_KEY:-secret-token}
     env_file:
       - .env
     depends_on:
